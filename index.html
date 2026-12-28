@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Sonnenkrümel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="schrift/schrift.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="symbole/180.png"><link rel="icon" href="symbole/192.png">
+<meta name="theme-color" content="#ffd2b3"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sonnenkrümel">
+<style>
+:root{color-scheme:light;--bg:#fff0e4;--ink:#5a1f33;--soft:#8c4a57;--paper:#fffaf5;--peach:#ffd2b3;--rose:#ffb9bf;--coral:#f0705f;--deep:#b8324a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:Grandstander,Nunito,sans-serif;font-weight:700;line-height:1.12;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+[hidden]{display:none!important}
+main{flex:1;overflow-y:auto;overflow-x:clip}
+nav{flex:none;display:flex;justify-content:center;gap:8px;background:var(--paper);padding:6px 16px 8px}
+nav button{flex:1;max-width:150px;border-radius:18px;font-size:14px;font-weight:700;color:var(--soft);display:grid;justify-items:center;padding:5px 0 4px}
+nav svg{width:26px;height:26px;display:block}
+nav [aria-current]{background:var(--peach);color:var(--ink)}
+.pill{background:var(--peach);border-radius:99px;padding:8px 18px;font-weight:700}
+.main{background:var(--deep);color:#fff}
+.note{color:var(--soft);font-size:14px}
+/* Spruchbild */
+.pic{position:relative;overflow:hidden;container-type:inline-size;display:block;width:100%}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+#nurl{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px;margin:-8px 0 10px;cursor:pointer}#nur{width:24px;height:24px;accent-color:var(--deep);margin:0}
+.leer{margin:0;height:100%;display:grid;place-items:center;text-align:center;padding:20px;font:400 24px/1.3 "Patrick Hand",cursive}
+/* Heute */
+#heute{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+#stage{position:relative;padding:82px 30px 52px;background:linear-gradient(#ffb7ac,#ffcfa6)}
+/* Rahmen: Wellenrand aus Punkten, innen eine feine Linie */
+#frame{position:relative;max-width:440px;margin:auto;background:var(--paper);padding:9px}
+#frame::before{content:"";position:absolute;z-index:0;inset:-11px;background:radial-gradient(circle,var(--paper) 10.5px,transparent 11.2px) 0 0/22px 22px round}
+#daypic{position:relative;aspect-ratio:.8;background:var(--rose);border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px var(--coral)}
+#daypic .pic{height:100%}
+#daypic .pic img{object-fit:contain;background:var(--rose)}
+.deco{position:absolute;z-index:1;pointer-events:none;overflow:visible}
+#d1{width:104px;left:-24px;bottom:-26px}#d2{width:92px;right:-22px;top:-24px}#d3{width:82px;right:-14px;bottom:-15px}
+.hello{position:absolute;z-index:2;inset:14px 16px auto 20px;display:flex;justify-content:space-between;align-items:start;gap:12px;color:var(--ink)}
+.hello b{font:700 20px/1.2 Grandstander,sans-serif;display:block}
+.hello span{font-size:15px}
+.tools{display:flex;gap:8px;flex:none}
+.round{width:44px;height:44px;border-radius:50%;background:var(--paper);color:var(--deep);display:grid;place-items:center}
+.round svg{width:24px;height:24px}
+#write{position:relative;background:var(--bg);padding:6px 20px 28px;display:flex;flex-direction:column;gap:14px}
+#write::before{content:"";position:absolute;left:0;right:0;top:-25px;height:26px;background:radial-gradient(circle at 50% 100%,var(--bg) 24px,transparent 24.6px) 50% 0/42px 26px repeat-x}
+#write h1{font-size:clamp(25px,7vw,34px)}
+.q{display:grid;gap:4px;justify-items:start}
+.link{font-weight:700;color:var(--deep);text-decoration:underline;text-underline-offset:4px}
+textarea{width:100%;flex:1;min-height:190px;resize:none;border:0;border-radius:24px;padding:16px 20px;font:400 21px/32px "Patrick Hand",cursive;background:linear-gradient(transparent 31px,#ffdcc9 31px) 0 16px/100% 32px local,var(--paper)}
+textarea::placeholder{color:#a0626c;opacity:1}
+.moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border:0;padding:0;margin:0}
+.moods legend{font-weight:700;padding:0 0 6px}
+.moods button{border-radius:18px;font-size:13px;font-weight:700;padding:6px 0 8px;display:grid;justify-items:center}
+.moods svg{width:46px;height:58px}
+.moods [aria-pressed=true]{background:var(--rose)}
+#state{min-height:21px;margin:0}
+/* Sprüche + Garten */
+.wrap{max-width:1000px;margin:auto;padding:24px 16px 36px}
+.wrap h1{font-size:clamp(32px,9vw,44px)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.bar button[aria-pressed=true]{background:var(--deep);color:#fff}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+#wall button{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5}
+#wall .pic{height:100%}
+#wall .h{position:absolute;right:8px;bottom:8px;width:30px;height:30px;color:var(--deep);background:var(--paper);border-radius:50%;padding:5px}
+.empty{background:var(--peach);border-radius:24px;padding:22px;grid-column:1/-1}
+.empty p{margin:0 0 12px}
+dialog{border:0;padding:0;border-radius:28px;background:var(--paper);color:var(--ink);width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:#5a1f33cc}
+#big{aspect-ratio:4/5}
+#big .pic{height:100%}
+#big .pic img{object-fit:contain;background:var(--rose)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px}
+#plot{margin:-24px -16px 0;overflow:hidden;background:linear-gradient(#ffd3c4,#ffe3bd 230px);position:relative}
+#sky{position:relative;height:236px;padding:16px 16px 0;text-align:center}
+#kulisse svg{position:absolute;inset:auto 0 0;width:100%;height:210px;display:block;overflow:visible}
+#sky>.month,#sky>p{position:relative}
+#sky h1{position:relative}
+.monat{content-visibility:auto}
+.monat h2{margin:0;padding:14px 0 4px;text-align:center;font-size:19px}
+.monat h2 span{display:inline-block;position:relative;background:#ffe0b8;border-radius:10px;padding:7px 18px 5px;box-shadow:inset 0 -4px #f3b886;color:var(--ink)}
+.monat h2 span::after{content:"";position:absolute;left:50%;top:100%;width:8px;height:16px;margin-left:-4px;background:#a8623f}
+.winter .bed::before{border-top:5px solid #fff}.winter .gras{opacity:.35}
+#plot.nacht{background:linear-gradient(#4a2750,#8d4a6c 230px);color:#fff1e0}
+.nacht .winter .bed::before{border-top-color:#cfa9c4}.nacht .bed button:disabled{opacity:.75}
+.bed button>svg{transform-origin:50% 100%}
+#luft{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.fall{position:absolute;opacity:.9}
+.gluh{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe88a;box-shadow:0 0 8px 3px #ffd46699}
+.bed{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 12px;position:relative;background:var(--v)}
+.bed::before{content:"";position:absolute;inset:46% 0 0;background:var(--c);border-radius:50% 50% 0 0/22px 22px 0 0}
+.gras{position:absolute;width:20px!important;height:14px!important;top:calc(46% - 5px)}
+.lauf{position:absolute;left:4px;right:4px;bottom:43%;pointer-events:none;transform:translateX(var(--p))}
+.lauf>div{width:var(--w);display:flex;align-items:end;gap:1px}
+.lauf i{display:block}.lauf svg{width:100%;height:auto!important;display:block;overflow:visible}
+#vorn{position:relative;height:112px}
+#vorn{overflow:hidden}#vorn>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#vorn .lauf{bottom:12px}
+@media(prefers-reduced-motion:no-preference){
+.falter{animation:flatter 6s ease-in-out infinite alternate}@keyframes flatter{25%{transform:translate(-12px,8px) rotate(-12deg)}60%{transform:translate(-22px,-4px) rotate(10deg)}100%{transform:translate(-6px,14px) rotate(-6deg)}}.falter g{transform-origin:15px 12px;animation:fluegel .28s ease-in-out infinite alternate}@keyframes fluegel{to{transform:scaleX(.45)}}
+.fall{animation:fall 10s linear infinite}@keyframes fall{0%{transform:translate(0,-240px);opacity:0}10%,80%{opacity:.9}100%{transform:translate(50px,330px) rotate(300deg);opacity:0}}
+.gluh{animation:gluh 5s ease-in-out infinite alternate}@keyframes gluh{0%{transform:none;opacity:.1}40%{opacity:1}100%{transform:translate(26px,-22px);opacity:.25}}
+.lauf{animation:lauf var(--s) linear infinite}@keyframes lauf{0%,100%{transform:translateX(0)}48%,52%{transform:translateX(calc(100% - var(--w)))}}
+.lauf>div{animation:dreh var(--s) linear infinite}@keyframes dreh{0%,49%{transform:scaleX(1)}51%,99%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+.igel i{animation:tapp .5s ease-in-out infinite alternate}.igel i:nth-child(2){animation-delay:-.2s}@keyframes tapp{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg) translateY(-1.5px)}}
+}
+@media(min-width:1000px){#plot{border-radius:0 0 32px 32px}}
+.bed button{position:relative;height:clamp(84px,14vw,120px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:7px;font-weight:700;font-size:14px}
+.bed svg{height:76%;width:100%;display:block}
+.bed button:disabled{cursor:default;opacity:.62;color:inherit}
+.bed .t span{background:var(--deep);color:#fff;border-radius:99px;padding:0 8px}
+#find{width:100%;min-height:48px;border:0;border-radius:99px;background:var(--paper);padding:0 20px;margin:12px 0}
+#find::placeholder{color:var(--soft);opacity:1}
+#list button{display:grid;grid-template-columns:44px 1fr;gap:12px;text-align:left;width:100%;background:var(--paper);border-radius:22px;padding:14px;margin-bottom:10px;align-items:start}
+#list svg{width:44px;height:55px}
+#list b{display:block;font-family:Grandstander,sans-serif;line-height:1.25}
+#list p{margin:4px 0 0;font:400 19px/1.3 "Patrick Hand",cursive;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+/* Yoga */
+#yoga{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;background:linear-gradient(#ffd3c4,#ffe3bd);overflow:auto}
+#yoga>div{max-width:620px;margin:auto;padding:18px 16px 24px}
+#yoga h2{font-size:30px}.yk{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#yoga .bar button[aria-pressed=true]{background:var(--deep);color:#fff}#yoga .bar{margin:8px 0 16px}
+#yliste{list-style:none;margin:0;padding:0}#yliste li{display:grid;grid-template-columns:78px 1fr auto;gap:10px;align-items:center;background:var(--paper);border-radius:20px;padding:6px 14px 6px 6px;margin-bottom:8px}
+#yliste svg{width:78px;height:66px;display:block}#yliste b,#yliste .note{display:block;line-height:1.3}
+#ystart{position:sticky;bottom:12px;width:100%;min-height:54px;font-size:18px;margin-top:8px}
+#yplay{min-height:100%;display:flex;flex-direction:column;text-align:center}#yplay[hidden]{display:none}
+#yweg{height:8px;border-radius:9px;background:#fff8;margin:12px 0 4px;overflow:hidden}#ybalken{height:100%;width:0;background:var(--deep)}
+#ybuehne{flex:1 1 200px;min-height:200px;display:grid;place-items:center}#ybuehne svg{width:100%;height:100%;max-height:46vh}
+#yphase{font-weight:700;color:var(--deep);margin:4px 0 0}#ycue{margin:6px 0 2px;min-height:72px}#yleicht{margin:0;min-height:42px}
+.uhr{position:relative;width:92px;height:92px;margin:8px auto;flex:none}.uhr svg{width:100%;height:100%;transform:rotate(-90deg);display:block}.uhr b{position:absolute;inset:0;display:grid;place-items:center;font:700 36px/1 Grandstander,sans-serif;padding-top:5px}
+#yring{stroke:var(--deep);stroke-dasharray:283}.vor #yring{stroke:#f08a3c}
+#yplay .acts{padding:8px 0}#yplatz{width:44px;height:44px}#yplatz:empty{background:none}
+#yrest,#yton{white-space:nowrap}#yfertig{text-align:center}
+@media(max-height:700px){#yoga>#yplay{padding:10px 16px}.uhr{width:64px;height:64px;margin:4px auto}.uhr b{font-size:26px}#ybuehne,#yplay #ybuehne{min-height:150px;flex-basis:150px}#ybuehne svg{max-height:32vh}#ycue{min-height:48px;font-size:15px;line-height:1.35}#yplay h2{font-size:25px}#yleicht{min-height:36px;font-size:13px;line-height:1.35}}
+.bed button>.falter{position:absolute;top:2px;right:2px;width:24px;height:20px;transform:none}
+/* Kleine Auszeiten */
+a{color:var(--deep);font-weight:700}
+.wahl{display:flex;flex-wrap:wrap;gap:0 20px}
+#frage{background:var(--paper);border-radius:22px;padding:16px}#frage p{font:400 21px/1.3 "Patrick Hand",cursive;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}#frage .acts{padding:12px 0 0;justify-content:start}
+#ptext,#ksatz{min-height:112px;margin-top:8px;background-color:#fff;border:2px solid var(--peach)}
+#plist div{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border-top:2px solid var(--peach);padding:4px 0}#plist span{white-space:pre-wrap;overflow-wrap:anywhere}#plist button{flex:none}
+.samen{position:fixed;left:0;top:0;width:20px;z-index:20;pointer-events:none}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles button{background:var(--peach);border-radius:22px;padding:8px 2px 9px;font-size:14px;line-height:1.2;font-weight:700;display:grid;justify-items:center;gap:3px}
+.tiles button:first-child{background:var(--rose)}.tiles button:nth-child(3),.tiles button:nth-child(4){background:#ffc58c}.tiles button:nth-child(5){background:var(--rose)}
+.tiles svg{width:54px;height:54px}
+.box{padding:24px 20px 6px;text-align:center}
+.box h2{font-size:26px}
+.zettel{background:linear-gradient(transparent 31px,#ffdcc9 31px) 0 14px/100% 32px,#fff;border-radius:6px 6px 16px 16px;border-top:12px solid var(--rose);padding:14px 18px 20px;margin:16px 0 6px;min-height:150px;max-height:44vh;overflow:auto;font:400 22px/32px "Patrick Hand",cursive;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;transform-origin:top}
+#atext{font:700 25px/1.3 Grandstander,sans-serif;background:var(--peach);border-radius:22px;padding:26px 18px;margin:0 0 6px;min-height:180px;display:grid;place-items:center;text-wrap:balance}
+.box .bar{justify-content:center}
+.box .bar button[aria-pressed=true],#atem .bar button[aria-pressed=true]{background:var(--deep);color:#fff}
+#glas{background:linear-gradient(#ffb9a8,#ffd7b8 460px,var(--bg) 760px)}
+#jar{display:block;width:min(270px,70vw);margin:4px auto 0}
+#jar svg{display:block;width:100%}
+#paper{position:relative;min-height:112px;width:100%;flex:none}
+.glas2{display:grid;gap:14px}
+.glas2 .bar{margin:0}
+.roll{position:fixed;z-index:9;background:#fff;border-radius:14px;box-shadow:inset 0 -5px #ffc0c6;pointer-events:none}
+#notes button{display:block;width:100%;text-align:left;background:var(--paper);border-radius:18px;padding:12px 16px;margin-bottom:8px}
+#notes span.x{display:block;font:400 19px/1.3 "Patrick Hand",cursive;white-space:pre-wrap;overflow-wrap:anywhere}
+#atem{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;background:linear-gradient(#ffb3b3,#ffd9ac);overflow:auto}
+#atem>div{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 16px;text-align:center}
+#atem h2{font-size:30px}
+#atem .bar{justify-content:center;margin:8px 0}
+#cloud{width:min(330px,86vw,44vh)}
+#cloud svg{width:100%;display:block;overflow:visible}
+#cg{transform-origin:200px 160px}
+#phase{font:700 34px/1.1 Grandstander,sans-serif;min-height:80px;margin:0}
+#phase small{display:block;font-size:24px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:8;background:var(--ink);color:#fff;border-radius:99px;padding:10px 20px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+@media(min-width:680px){
+#heute{grid-template:100%/minmax(0,1fr) minmax(0,1fr);height:100%}
+#stage{height:100%;display:flex;flex-direction:column;justify-content:center}#stage{overflow-y:auto}#frame{width:100%;margin:auto;flex:none}#write{overflow-y:auto;padding:32px clamp(20px,4vw,56px)}#write::before{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+.bob{animation:bob 5s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-9px)}}
+.pop{animation:pop .5s cubic-bezier(.3,1.7,.5,1)}@keyframes pop{from{transform:scale(.4) translateY(20px)}}
+}
+/* Platz für Kamera-Aussparung und Home-Balken */
+body{padding-top:env(safe-area-inset-top);background:#ffd2b3}main{background:var(--bg)}nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#yoga,#atem{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#einzug>div{padding:24px;text-align:center}#einzug img{border-radius:22px}#einzug h2{margin:12px 0}#einzug ol{text-align:left;padding-left:22px}#einzug li{margin:6px 0}
+</style>
+</head>
+<body>
+<main id="main">
+<section id="heute" aria-label="Heute">
+  <div id="stage">
+    <div class="hello" id="hello"><div><b id="greet"></b><span id="date"></span></div>
+      <div class="tools"><button class="round" id="next" aria-label="Anderes Bild zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></svg></button><button class="round" id="love" aria-label="Zu Lieblingen"></button></div></div>
+    <div id="frame"><div id="daypic"></div><svg class="deco" id="d1" viewBox="0 0 110 90" aria-hidden="true"></svg><svg class="deco" id="d2" viewBox="0 0 110 90" aria-hidden="true"></svg><svg class="deco" id="d3" viewBox="0 0 100 80" aria-hidden="true"></svg></div>
+  </div>
+  <div id="write">
+    <div id="frage" hidden><b>Das hast du geparkt. Noch wichtig?</b><p id="ftext"></p><div class="acts"><button class="pill main" id="fweg">Darf wegfliegen</button><button class="pill" id="fbleib">Noch wichtig</button></div></div>
+    <div class="tiles" id="tiles"></div>
+    <button class="pill" id="back" hidden style="align-self:start">Zurück zu heute</button>
+    <div class="q"><h1 id="ask"></h1><div class="wahl"><button class="link" id="other">Lieber eine andere Frage</button><button class="link" id="satz">Heute nur ein Satz</button></div></div>
+    <textarea id="text" aria-labelledby="ask" placeholder="Schreib einfach drauflos …"></textarea>
+    <fieldset class="moods" id="moods"><legend>Welche Blumen passen zu deinem Tag? <span class="note">Bis zu drei werden ein Strauß.</span></legend></fieldset>
+    <p class="note" id="state" role="status"></p>
+  </div>
+</section>
+<section id="sprueche" hidden><div class="wrap">
+  <h1>Kleine Seelenwärmer</h1>
+  <div class="bar" id="filter"><button class="pill" data-f="alle">Alle</button><button class="pill" data-f="herz">Lieblinge</button><button class="pill" data-f="eigen">Meine Bilder</button><button class="pill main" id="add">Bild hinzufügen</button></div>
+  <label id="nurl"><input type="checkbox" id="nur"> Nur meine eigenen Bilder zeigen</label>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+  <p class="note" id="upstate" role="status" hidden></p>
+  <div id="wall"></div>
+  <button class="link" id="holen" hidden style="margin-top:18px"></button>
+</div></section>
+<section id="glas" hidden><div class="wrap" style="max-width:620px">
+  <h1 style="text-align:center">Dein Glücksglas</h1>
+  <button id="jar" aria-label="Einen Glücksmoment aus dem Glas ziehen"></button>
+  <p id="jarcount" style="text-align:center;margin:4px 0 14px"></p>
+  <div class="glas2">
+    <button class="pill main" id="pull" style="justify-self:center">Glücksmoment ziehen</button>
+    <label for="paper" style="font-weight:700">Was war gerade schön?</label>
+    <textarea id="paper" placeholder="Zum Beispiel: Die Kollegin hat Kuchen mitgebracht."></textarea>
+    <div class="bar"><button class="pill" id="rollin">Einrollen und ins Glas</button><button class="pill" id="undo" hidden>Doch nicht ändern</button></div>
+    <p class="note" id="jarstate" role="status" style="margin:0"></p>
+    <details id="alle" hidden><summary class="link" style="cursor:pointer;padding:10px 0">Alle Zettel ansehen</summary><div id="notes"></div></details>
+  </div>
+</div></section>
+<section id="garten" hidden><div class="wrap">
+  <div id="plot"><div id="luft" aria-hidden="true"></div><div id="sky"><div id="kulisse"></div><h1>Dein Garten</h1><p id="count" style="margin:0"></p></div>
+  <div id="beds"></div><div id="vorn"></div></div>
+  <button class="link" id="frueher" style="display:block;margin:12px auto 0">Einen früheren Monat zeigen</button>
+  <h2 style="margin-top:30px;font-size:26px">Deine Einträge</h2>
+  <input id="find" type="search" placeholder="In deinen Gedanken stöbern" aria-label="Einträge durchsuchen">
+  <div id="list"></div>
+  <div class="bar"><button class="pill" id="kiste" hidden>Alles sichern, mit Bildern</button><button class="pill" id="auspacken" hidden>Sicherung einspielen</button><button class="pill" id="export" hidden>Tagebuch als Textdatei sichern</button></div><input id="kfile" type="file" accept=".json,application/json" hidden>
+  <p class="note" id="exstate" role="status"></p>
+</div></section>
+</main>
+<nav id="nav"></nav>
+<dialog id="dlg" aria-label="Spruchbild"><div id="big"></div><div class="acts"><button class="pill" id="dlove"></button><button class="pill" id="ddel">Bild löschen</button><button class="pill main" id="dclose">Schließen</button></div></dialog>
+
+<dialog id="zdlg" aria-labelledby="zhead"><div class="box"><h2 id="zhead"></h2><div class="zettel" id="ztext"></div></div><div class="acts"><button class="pill main" id="zmore">Noch einen ziehen</button><button class="pill" id="znew">Neuen Zettel schreiben</button><button class="pill" id="zedit">Ändern</button><button class="pill" id="zdel">Löschen</button><button class="pill" id="zclose">Schließen</button></div></dialog>
+<dialog id="adlg" aria-labelledby="ahead"><div class="box"><h2 id="ahead">Wie viel Zeit hast du?</h2><div class="bar" id="amin"><button class="pill" data-n="1">1 Minute</button><button class="pill" data-n="3">3 Minuten</button><button class="pill" data-n="5">5 Minuten</button></div><p id="atext"></p></div><div class="acts"><button class="pill main" id="adone">Geschafft</button><button class="pill" id="amore">Ein anderes</button><button class="pill" id="aclose">Schließen</button></div></dialog>
+<dialog id="atem" aria-labelledby="bhead"><div>
+  <div><h2 id="bhead">Atempause</h2><div id="bset"><div class="bar" id="bart"></div><div class="bar" id="bmin"><button class="pill" data-n="1">1 Minute</button><button class="pill" data-n="2">2 Minuten</button><button class="pill" data-n="3">3 Minuten</button></div></div></div>
+  <div id="cloud"></div>
+  <p id="phase"></p>
+  <div class="acts"><button class="pill main" id="bgo">Los geht’s</button><button class="pill" id="bclose">Schließen</button></div>
+</div></dialog>
+<dialog id="pdlg" aria-labelledby="phead"><div class="box"><h2 id="phead">Gedankenparkplatz</h2><p style="margin:8px 0">Was kreist noch in deinem Kopf? Park es hier. Morgen frage ich dich, ob es noch wichtig ist.</p><textarea id="ptext" aria-labelledby="phead" placeholder="Zum Beispiel: Mail an die Arbeitsgruppe"></textarea><p class="note" id="pstate" role="status" style="min-height:21px;margin:6px 0"></p><div id="plist"></div><p class="note" id="pleer">Gerade ist alles frei.</p></div><div class="acts"><button class="pill main" id="pgo">Parken</button><button class="pill" id="pzu">Schließen</button></div></dialog>
+<dialog id="kdlg" aria-labelledby="khead"><div class="box"><h2 id="khead"></h2><div class="zettel" id="ktext"></div><textarea id="ksatz" aria-labelledby="khead" hidden></textarea><p class="note" id="kstate" role="status"></p><p class="note" id="khilfe">Wenn es dir länger nicht gut geht, musst du da nicht allein durch. Die TelefonSeelsorge in Deutschland ist kostenlos und immer erreichbar: <a href="tel:08001110111">0800 1110111</a></p></div><div class="acts"><button class="pill main" id="kweiter"></button><button class="pill" id="kmehr"></button><button class="pill" id="kzu">Schließen</button></div></dialog>
+<dialog id="yoga" aria-labelledby="yhead">
+<div id="yplan"><div class="yk"><h2 id="yhead">Yoga mit Knubbel</h2><button class="pill" id="yzu">Schließen</button></div>
+  <p style="margin:14px 0 0;font-weight:700">Wie viel Zeit hast du?</p><div class="bar" id="ymin"></div>
+  <p style="margin:0;font-weight:700">Was brauchst du gerade?</p><div class="bar" id="yfok"></div>
+  <div class="yk" style="margin-bottom:8px"><b>Deine Routine</b><button class="link" id="yneu">Neu mischen</button></div>
+  <ul id="yliste"></ul><p class="note">Alles darf sich dehnen, nichts darf wehtun. Hör auf, wenn dir schwindelig wird oder etwas schmerzt.</p>
+  <button class="pill main" id="ystart">Los geht’s</button></div>
+<div id="yplay" hidden><div class="yk"><button class="pill" id="yraus">Beenden</button><b id="yrest"></b><div style="display:flex;gap:6px"><button class="pill" id="yton"></button><span id="yplatz" hidden></span></div></div>
+  <div id="yweg"><div id="ybalken"></div></div><p id="yphase" role="status"></p><h2 id="yname"></h2>
+  <div id="ybuehne"></div>
+  <div class="uhr"><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke-width="9"><circle cx="50" cy="50" r="45" stroke="#fff9"/><circle id="yring" cx="50" cy="50" r="45" stroke-linecap="round"/></svg><b id="yzahl"></b></div>
+  <p id="ycue"></p><p id="yleicht" class="note"></p>
+  <div class="acts"><button class="pill" id="yzurueck">Zurück</button><button class="pill main" id="ypause">Pause</button><button class="pill" id="yvor">Überspringen</button></div><p class="note" id="ynaechst" style="margin:0"></p></div>
+<div id="yfertig" hidden><h2 style="margin-top:8vh">Geschafft!</h2><div id="yjubel"></div><p id="yende"></p><button class="pill main" id="yzu2">Zurück zur App</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="geraet.js"></script>
+<script src="inhalte.js"></script>
+<script src="bilder.js"></script>
+<script src="yoga.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
